@@ -1,0 +1,29 @@
+# Local secrets and config
+.env
+.env.*
+appsettings.Development.json
+appsettings.Local.json
+**/appsettings.Development.json
+**/appsettings.Local.json
+*.user
+
+# .NET build output
+bin/
+obj/
+**/bin/
+**/obj/
+
+# Swift Package Manager build output
+.build/
+Package.resolved
+
+# macOS
+.DS_Store
+
+# IDE/editor files
+.vscode/
+.idea/
+*.suo
+*.userosscache
+*.sln.docstates
+.DS_Store
