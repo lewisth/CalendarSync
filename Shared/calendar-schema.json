@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CalendarExport",
+  "description": "Schema for calendar events synced between Windows Exporter and Mac Importer",
+  "type": "object",
+  "properties": {
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp of when this export was generated"
+    },
+    "windowStart": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Start of the export window (today at midnight UTC)"
+    },
+    "windowEnd": {
+      "type": "string",
+      "format": "date-time",
+      "description": "End of the export window (today + 30 days)"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique Outlook EntryID for the event"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "description": "Plain text body of the event"
+          },
+          "location": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isAllDay": {
+            "type": "boolean"
+          },
+          "isRecurring": {
+            "type": "boolean"
+          },
+          "busyStatus": {
+            "type": "string",
+            "enum": ["Free", "Tentative", "Busy", "OutOfOffice", "WorkingElsewhere"]
+          },
+          "sensitivity": {
+            "type": "string",
+            "enum": ["Normal", "Personal", "Private", "Confidential"]
+          },
+          "organizer": {
+            "type": "string"
+          },
+          "lastModified": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["id", "subject", "start", "end", "isAllDay"]
+      }
+    }
+  },
+  "required": ["exportedAt", "windowStart", "windowEnd", "events"]
+}
