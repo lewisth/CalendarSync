@@ -1,4 +1,5 @@
 using Amazon;
+using Amazon.Runtime.CredentialManagement;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Microsoft.Extensions.Configuration;
@@ -25,8 +26,20 @@ public class S3Uploader : IDisposable
 
         var accessKey = config["AWS:AccessKey"];
         var secretKey = config["AWS:SecretKey"];
+        var profileName = config["AWS:Profile"];
 
-        if (!string.IsNullOrEmpty(accessKey) && !string.IsNullOrEmpty(secretKey))
+        if (!string.IsNullOrWhiteSpace(profileName))
+        {
+            var credentialStore = new CredentialProfileStoreChain();
+            if (!credentialStore.TryGetAWSCredentials(profileName, out var credentials))
+            {
+                throw new InvalidOperationException(
+                    $"AWS profile '{profileName}' was not found. Check your AWS CLI profile name.");
+            }
+
+            _s3Client = new AmazonS3Client(credentials, region);
+        }
+        else if (!string.IsNullOrEmpty(accessKey) && !string.IsNullOrEmpty(secretKey))
         {
             _s3Client = new AmazonS3Client(accessKey, secretKey, region);
         }

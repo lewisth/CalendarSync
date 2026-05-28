@@ -62,8 +62,9 @@ Edit `appsettings.json` (or set environment variables):
   "AWS": {
     "BucketName": "my-calendar-sync-bucket",
     "Region": "eu-west-2",
-    "AccessKey": "AKIA...",
-    "SecretKey": "...",
+    "Profile": "my-aws-profile",
+    "AccessKey": "",
+    "SecretKey": "",
     "ObjectKey": "calendar/events.json"
   },
   "Sync": {
@@ -74,6 +75,7 @@ Edit `appsettings.json` (or set environment variables):
 }
 ```
 
+- `Profile`: the AWS CLI profile to use. Leave blank if you are using `AccessKey` and `SecretKey`, or the default AWS credential chain. If set, it takes priority over access keys.
 - `CalendarName`: leave empty for default calendar, or set to a specific calendar name.
 - `IntervalMinutes`: sync frequency (default 60).
 
