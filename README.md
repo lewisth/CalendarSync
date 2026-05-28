@@ -46,16 +46,17 @@ Save the credentials it outputs — you'll need them for both apps.
 
 ## 2. Windows Exporter Setup
 
-### Build
+### Build and Install
 
 ```powershell
-cd WindowsExporter
-dotnet build -c Release
+.\setup-windows.ps1
 ```
+
+This publishes the exporter to `C:\CalendarSync` and creates `C:\CalendarSync\appsettings.json` if it does not already exist.
 
 ### Configure
 
-Edit `appsettings.json` (or set environment variables):
+After running the setup script, edit `C:\CalendarSync\appsettings.json` (or set environment variables):
 
 ```json
 {
@@ -90,36 +91,34 @@ dotnet run -c Release
 To run at startup without a visible window:
 
 ```powershell
-# Publish as self-contained
-dotnet publish -c Release -o C:\CalendarSync
-
-# Create a Windows service (run as admin)
-sc create CalendarExporter binpath= "C:\CalendarSync\CalendarExporter.exe" start= auto
-sc start CalendarExporter
+# Run PowerShell as Administrator
+.\setup-windows.ps1 -InstallService
 ```
 
-Or use Task Scheduler to run it at logon.
+After editing `C:\CalendarSync\appsettings.json`, start it with:
+
+```powershell
+Start-Service -Name CalendarExporter
+```
+
+Or rerun the setup script with `-InstallService -StartService`. You can also use Task Scheduler to run it at logon.
 
 ---
 
 ## 3. Mac Importer Setup
 
-### Build
+### Build and Install
 
 ```bash
-cd MacImporter
-swift build -c release
+chmod +x setup-mac.sh
+./setup-mac.sh
 ```
+
+This installs `CalendarImporter` to `/usr/local/bin`, creates `~/.calendar-importer/config.json` if it does not already exist, and installs the launchd agent plist.
 
 ### Configure
 
-Run once to generate the config template:
-
-```bash
-.build/release/CalendarImporter
-```
-
-This creates `~/.calendar-importer/config.json`. Edit it:
+The setup script creates `~/.calendar-importer/config.json` if it does not already exist. Edit it:
 
 ```json
 {
@@ -158,14 +157,14 @@ On first run, macOS will prompt you to allow calendar access. You can also pre-g
 ### Run as a Background Agent (recommended)
 
 ```bash
-# Copy the binary somewhere permanent
-sudo cp .build/release/CalendarImporter /usr/local/bin/
-
-# Install the launchd agent
-cp com.calendarsync.importer.plist ~/Library/LaunchAgents/
-
-# Load it (starts immediately and on every login)
+# Load it after editing ~/.calendar-importer/config.json
 launchctl load ~/Library/LaunchAgents/com.calendarsync.importer.plist
+```
+
+Or run setup and load the agent in one go after the config is ready:
+
+```bash
+./setup-mac.sh --load-agent
 ```
 
 To check logs:
